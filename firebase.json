@@ -1,0 +1,10 @@
+{
+  "firestore": {
+    "database": "ai-studio-reloop-ddd9a596-85f2-46bb-8fad-d3cfc156d780",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

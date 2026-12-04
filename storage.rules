@@ -1,0 +1,47 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function verifiedAccount() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return verifiedAccount() && request.auth.uid == uid;
+    }
+
+    function isValidImageUpload() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|webp)');
+    }
+
+    // Cross-service Storage rules resolve Firestore documents from the default database.
+    function publishedListingPhoto(uid, listingId, fileName) {
+      let listing = firestore.get(/databases/(default)/documents/listings/$(listingId)).data;
+      return listing.ownerUid == uid && listing.status == 'active' && listing.isDemoData == false
+        && ('listings/' + uid + '/' + listingId + '/' + fileName) in listing.imageUrls;
+    }
+
+    function assignedEvidenceReader(uid, requestId, fileName) {
+      let pickup = firestore.get(/databases/(default)/documents/pickupRequests/$(requestId)).data;
+      let staff = firestore.get(/databases/(default)/documents/staff/$(request.auth.uid)).data;
+      return pickup.citizenUid == uid && pickup.isDemoData == false
+        && ('collections/' + uid + '/' + requestId + '/' + fileName) in pickup.photoUrls
+        && staff.active == true
+        && ((staff.role == 'collector' && pickup.collectorUid == request.auth.uid)
+          || (staff.role == 'partner' && pickup.partnerId == staff.partnerId));
+    }
+
+    match /listings/{uid}/{listingId}/{fileName} {
+      allow get: if isOwner(uid) || publishedListingPhoto(uid, listingId, fileName);
+      allow create: if isOwner(uid) && isValidImageUpload();
+      allow delete: if isOwner(uid);
+    }
+
+    match /collections/{uid}/{requestId}/{fileName} {
+      allow get: if isOwner(uid) || (verifiedAccount() && assignedEvidenceReader(uid, requestId, fileName));
+      allow create: if isOwner(uid) && isValidImageUpload();
+      allow delete: if isOwner(uid);
+    }
+  }
+}

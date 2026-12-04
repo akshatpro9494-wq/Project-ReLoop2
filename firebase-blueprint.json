@@ -1,0 +1,424 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-safe user profile without PII or financial identifiers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["citizen", "collector", "partner", "admin"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi"] },
+        "totalCollectedKg": { "type": "number" },
+        "totalRecycledKg": { "type": "number" },
+        "completedCollections": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "PrivateUserProfile": {
+      "title": "PrivateUserProfile",
+      "description": "Owner-only private profile and payout details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "upiId": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9._\\-]{2,64}@[a-zA-Z0-9]{2,32}$" },
+        "maskedUpiId": { "type": "string", "maxLength": 100 },
+        "accountHolderName": { "type": "string", "maxLength": 100 },
+        "preferredPayoutMethod": { "type": "string", "enum": ["upi", "cash_on_pickup"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative administrator privilege record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Admin-provisioned field collector or partner staff membership bound to a partner organization.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["collector", "partner"] },
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "partnerId", "active", "updatedAt"]
+    },
+    "SavedListing": {
+      "title": "SavedListing",
+      "description": "Citizen bookmark for a public active marketplace listing.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "createdAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Private saved pickup address owned by a citizen.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "locality": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "street": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "building": { "type": "string", "maxLength": 120 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "instructions": { "type": "string", "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "label", "city", "locality", "street", "isDefault", "createdAt", "updatedAt"]
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "Participating circular economy partner profile with admin-confirmed merchant UPI metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "organizationType": { "type": "string", "enum": ["scrap_dealer", "recycler", "repair_centre", "ngo", "collector_hub"] },
+        "categories": { "type": "array" },
+        "serviceZones": { "type": "array" },
+        "indicativePricing": { "type": "array" },
+        "description": { "type": "string", "maxLength": 600 },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "confirmedUpiVpa": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9._\\-]{2,64}@[a-zA-Z0-9]{2,32}$" },
+        "confirmedUpiName": { "type": "string", "maxLength": 100 },
+        "verified": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "organizationType", "categories", "serviceZones", "verified", "active", "available", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "PartnerPrivateContact": {
+      "title": "PartnerPrivateContact",
+      "description": "Private partner applicant contact information restricted to partner owner and administrators.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 24 },
+        "registrationNumber": { "type": "string", "maxLength": 80 },
+        "proposedUpiVpa": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9._\\-]{2,64}@[a-zA-Z0-9]{2,32}$" },
+        "proposedUpiName": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["partnerId", "ownerUid", "contactEmail", "contactPhone", "updatedAt"]
+    },
+    "PartnerSlot": {
+      "title": "PartnerSlot",
+      "description": "Exclusive pickup slot reservation bound transactionally to a pickup request.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" }
+      },
+      "required": ["requestId"]
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Public circular marketplace listing with generalized locality only.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "serviceCategory": { "type": "string", "enum": ["recycle", "e-waste", "donate", "repair", "exchange", "sell-scrap"] },
+        "materialCategory": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "condition": { "type": "string", "enum": ["new", "like_new", "good", "fair", "for_parts", "scrap"] },
+        "quantity": { "type": "integer" },
+        "estimatedWeightKg": { "type": "number" },
+        "indicativePricePaise": { "type": "integer" },
+        "imageUrls": { "type": "array" },
+        "generalLocality": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "availability": { "type": "string", "enum": ["available", "reserved", "completed", "archived"] },
+        "status": { "type": "string", "enum": ["active", "flagged", "removed"] },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "title", "description", "serviceCategory", "materialCategory", "condition", "quantity", "indicativePricePaise", "imageUrls", "generalLocality", "availability", "status", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "PickupRequest": {
+      "title": "PickupRequest",
+      "description": "Lifecycle record for collection, repair, donation, and scrap pickup requests.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "collectorUid": { "type": "string", "maxLength": 128 },
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceCategory": { "type": "string", "enum": ["recycle", "e-waste", "donate", "repair", "exchange", "sell-scrap"] },
+        "materialCategory": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "itemTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "itemDescription": { "type": "string", "maxLength": 1500 },
+        "estimatedWeightKg": { "type": "number" },
+        "actualWeightKg": { "type": "number" },
+        "unitCount": { "type": "integer" },
+        "indicativePricePaise": { "type": "integer" },
+        "proposedPricePaise": { "type": "integer" },
+        "finalPricePaise": { "type": "integer" },
+        "paymentDirection": { "type": "string", "enum": ["citizen_pays", "partner_pays", "none"] },
+        "paymentMethod": { "type": "string", "enum": ["upi", "card_unavailable", "netbanking_unavailable", "cash_on_pickup", "none"] },
+        "paymentStatus": { "type": "string", "enum": ["not_applicable", "method_selected", "initiated_externally", "reported_by_participant", "awaiting_verification", "manually_reconciled", "cancelled_or_failed", "disputed"] },
+        "status": { "type": "string", "enum": ["draft", "requested", "awaiting_partner_acceptance", "accepted", "scheduled", "collector_assigned", "collector_en_route", "collection_attempted", "items_collected", "weight_recorded", "final_price_proposed", "final_price_accepted", "awaiting_external_payment", "material_handed_over", "processing_in_progress", "repaired", "donated", "reused", "recycled", "completed", "cancelled", "rejected", "disputed"] },
+        "outcome": { "type": "string", "enum": ["pending", "repaired", "donated", "reused", "recycled", "incomplete"] },
+        "slotDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "slotWindow": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "generalLocality": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoUrls": { "type": "array" },
+        "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "lastEventId": { "type": "string", "maxLength": 128 },
+        "revision": { "type": "integer" },
+        "isDemoData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referenceCode", "citizenUid", "partnerId", "serviceCategory", "materialCategory", "itemTitle", "indicativePricePaise", "paymentDirection", "paymentMethod", "paymentStatus", "status", "outcome", "slotDate", "slotWindow", "generalLocality", "photoUrls", "idempotencyKey", "revision", "isDemoData", "createdAt", "updatedAt"]
+    },
+    "PrivatePickupLocation": {
+      "title": "PrivatePickupLocation",
+      "description": "Precise pickup location restricted to citizen, assigned collector, and admin.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "city": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "locality": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "street": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "building": { "type": "string", "maxLength": 120 },
+        "landmark": { "type": "string", "maxLength": 120 },
+        "instructions": { "type": "string", "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "accuracyMeters": { "type": "number" },
+        "sourceMode": { "type": "string", "enum": ["geolocation", "map_pin", "manual"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "citizenUid", "city", "locality", "street", "sourceMode", "updatedAt"]
+    },
+    "PayoutAuthorization": {
+      "title": "PayoutAuthorization",
+      "description": "Citizen-consented per-order UPI payout authorization readable only by citizen, assigned paying partner, and admin.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientVpa": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9._\\-]{2,64}@[a-zA-Z0-9]{2,32}$" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amountPaise": { "type": "integer" },
+        "consentGranted": { "type": "boolean" },
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "citizenUid", "partnerId", "recipientVpa", "recipientName", "amountPaise", "consentGranted", "grantedAt", "updatedAt"]
+    },
+    "PickupEvent": {
+      "title": "PickupEvent",
+      "description": "Immutable chronological event log for a pickup request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["citizen", "collector", "partner", "admin"] },
+        "fromStatus": { "type": "string", "maxLength": 40 },
+        "toStatus": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requestId", "citizenUid", "actorUid", "actorRole", "toStatus", "createdAt"]
+    },
+    "ExternalPaymentRecord": {
+      "title": "ExternalPaymentRecord",
+      "description": "Honest external payment record with manual reconciliation tracking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "citizenUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "direction": { "type": "string", "enum": ["citizen_pays", "partner_pays"] },
+        "method": { "type": "string", "enum": ["upi", "cash_on_pickup"] },
+        "amountPaise": { "type": "integer" },
+        "status": { "type": "string", "enum": ["method_selected", "initiated_externally", "reported_by_participant", "awaiting_verification", "manually_reconciled", "cancelled_or_failed", "disputed"] },
+        "txRef": { "type": "string", "maxLength": 120 },
+        "reconciledByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requestId", "citizenUid", "partnerId", "direction", "method", "amountPaise", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "deepLink": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "body", "read", "createdAt"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Dispute raised by citizen, collector, or partner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reasonCode": { "type": "string", "enum": ["weight_mismatch", "price_disagreement", "payment_unverified", "missed_pickup", "item_condition", "other"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved", "rejected"] },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requestId", "reporterUid", "reasonCode", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "AppSetting": {
+      "title": "AppSetting",
+      "description": "Operational feature flags and confirmed payment destination settings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "liveListingsEnabled": { "type": "boolean" },
+        "liveCollectionsEnabled": { "type": "boolean" },
+        "externalUpiEnabled": { "type": "boolean" },
+        "confirmedUpiVpa": { "type": "string", "maxLength": 100 },
+        "confirmedUpiName": { "type": "string", "maxLength": 100 },
+        "confirmedUpiPartnerId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "liveListingsEnabled", "liveCollectionsEnabled", "externalUpiEnabled", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative administrator registry."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Provisioned collector and partner staff memberships."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-safe user profile documents."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserProfile" },
+      "description": "Private owner-only profile and UPI payout configuration."
+    },
+    "/users/{userId}/savedListings/{listingId}": {
+      "schema": { "$ref": "#/entities/SavedListing" },
+      "description": "Citizen saved marketplace listing references."
+    },
+    "/users/{userId}/savedAddresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Private saved pickup addresses owned by userId."
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/Partner" },
+      "description": "Collection, recycling, repair, and NGO partner directory."
+    },
+    "/partners/{partnerId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PartnerPrivateContact" },
+      "description": "Private partner onboarding contact information."
+    },
+    "/partners/{partnerId}/slots/{slotId}": {
+      "schema": { "$ref": "#/entities/PartnerSlot" },
+      "description": "Exclusive pickup slot reservation records."
+    },
+    "/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/Listing" },
+      "description": "Public circular marketplace listings (generalized locality only)."
+    },
+    "/pickupRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PickupRequest" },
+      "description": "Collection lifecycle requests."
+    },
+    "/pickupRequests/{requestId}/privateLocation/{docId}": {
+      "schema": { "$ref": "#/entities/PrivatePickupLocation" },
+      "description": "Restricted precise pickup address and coordinates."
+    },
+    "/pickupRequests/{requestId}/payoutAuthorization/{docId}": {
+      "schema": { "$ref": "#/entities/PayoutAuthorization" },
+      "description": "Citizen-consented order payout UPI details shared exclusively with the assigned paying partner."
+    },
+    "/pickupRequests/{requestId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/PickupEvent" },
+      "description": "Immutable chronological event log for a collection request."
+    },
+    "/externalPaymentRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ExternalPaymentRecord" },
+      "description": "Honest external payment ledger entries."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user in-app notifications."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/Dispute" },
+      "description": "Collection and payment disputes."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrator audit trail."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSetting" },
+      "description": "Operational flags and confirmed payment destination."
+    }
+  }
+}

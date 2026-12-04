@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ReLoop — Waste Less. Live Better.</title>
+    <meta
+      name="description"
+      content="Circular economy platform for Jabalpur connecting citizens, collectors, repair technicians, NGOs, and recyclers."
+    />
+    <meta property="og:title" content="ReLoop — Waste Less. Live Better." />
+    <meta
+      property="og:description"
+      content="Give everything a second life. Recycle responsibly, repair thoughtfully, and reuse effortlessly in Jabalpur."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#163D2B" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ReLoop" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      if (location.pathname === '/') {
+        const hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.imageSrcset = '/photos/reuse-640.webp 640w, /photos/reuse-860.webp 860w, /photos/reuse-1200.webp 1200w';
+        hero.imageSizes = '(min-width: 1280px) 620px, (min-width: 768px) 46vw, 92vw';
+        hero.fetchPriority = 'high';
+        document.head.append(hero);
+      }
+    </script>
+  </head>
+  <body class="bg-[#F7F6EF] text-[#242D28] antialiased selection:bg-[#CDE89A] selection:text-[#163D2B]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

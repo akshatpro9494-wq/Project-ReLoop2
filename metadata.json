@@ -1,0 +1,6 @@
+{
+  "name": "ReLoop",
+  "description": "Circular economy platform for Jabalpur connecting citizens, collectors, repair technicians, NGOs, and recyclers. Waste Less. Live Better.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
